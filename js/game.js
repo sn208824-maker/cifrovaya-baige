@@ -230,7 +230,7 @@ function answer(p,d){
 /* лобби */
 function showLobby(){
   var url=BASE+'?'+TESTQ+'r='+H.code;
-  $('#qr-big').innerHTML=qrSvg(url);$('#room-code').textContent=H.code;$('#join-url').textContent=url.replace(/^https?:\/\//,'');
+  $('#qr-big').innerHTML=qrSvg(url);$('#room-code').textContent=H.code;$('#join-url').textContent=(BASE+'?r='+H.code).replace(/^https?:\/\//,'');
   $('#lobby-grade').textContent=gradeLabel(H.grade)+' · '+LENS[H.len].t.toLowerCase()+' дистанция';
   renderLobby();show('s-lobby');
 }
