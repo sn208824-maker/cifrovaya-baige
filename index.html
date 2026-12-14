@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#00afca">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%8E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 </head>
 <body>
 <div class="orn-band"></div>
@@ -17,11 +18,9 @@
 
 <!-- ===== ЭКРАН УЧИТЕЛЯ: НАСТРОЙКА ===== -->
 <section id="s-setup" class="screen hidden">
-  <div class="hero">
-    <svg class="sun" viewBox="0 0 100 100" aria-hidden="true"><g fill="#fec50c"><circle cx="50" cy="50" r="20"/><g id="rays"></g></g></svg>
-    <h1>Цифровая бәйге</h1>
-    <div class="sub">Командные скачки знаний · Информатика и цифровая грамотность</div>
-  </div>
+  <div class="banner"><img class="hero-img" src="assets/hero-jockeys.jpg" alt="Юные жокеи на бәйге в казахской степи"><canvas class="kzflag" width="480" height="240" aria-label="Флаг Республики Казахстан"></canvas></div>
+  <div class="logo big-logo"><div class="l1">Цифровая</div><div class="l2">БӘЙГЕ</div><div class="l3">командные скачки знаний</div></div>
+  <div class="subline">Информатика и цифровая грамотность · 2–11 классы</div>
   <div id="resume" class="card hidden"></div>
   <div class="grid2">
     <div class="card orn-top">
@@ -59,7 +58,7 @@
 <section id="s-lobby" class="screen hidden">
   <div class="grid2" style="grid-template-columns:1fr 1.5fr">
     <div class="card qrbox orn-top">
-      <h2 style="margin-top:0">Сканируйте и присоединяйтесь!</h2>
+      <div class="lobby-logo"><div class="logo"><div class="l1">Цифровая</div><div class="l2">БӘЙГЕ</div><div class="l3">командные скачки знаний</div></div></div><h2 style="margin-top:0">Сканируйте и присоединяйтесь!</h2>
       <div class="qrbig" id="qr-big"></div>
       <div class="roomcode" id="room-code">----</div>
       <div class="hint">код комнаты</div>
@@ -81,6 +80,7 @@
 <section id="s-race" class="screen hidden">
   <div class="racewrap">
     <div>
+      <div class="track3d hidden" id="track3d"><div class="t3c" id="track3d-canvas"></div><div class="hud"><div class="ttl" id="race-title3"></div><div class="tgt" id="race-tgt3"></div></div></div>
       <div class="track" id="track">
         <div class="sky">
           <svg class="sunbig" viewBox="0 0 100 100"><g fill="#fec50c"><circle cx="50" cy="50" r="20"/><g class="rays2"></g></g></svg>
@@ -114,11 +114,11 @@
 
 <!-- ===== ТЕЛЕФОН УЧЕНИКА ===== -->
 <section id="c-connect" class="screen hidden center">
-  <div class="hero"><h1 style="font-size:2.3rem">Цифровая бәйге</h1></div>
+  <div class="phone-logo"><div class="logo"><div class="l1">Цифровая</div><div class="l2">БӘЙГЕ</div><div class="l3">командные скачки знаний</div></div></div>
   <div class="card"><div class="spinner"></div><p id="c-status" style="font-weight:800">Подключаемся…</p></div>
 </section>
 <section id="c-join" class="screen hidden">
-  <div class="hero"><h1 style="font-size:2.3rem">Цифровая бәйге</h1><div class="sub" id="c-grade"></div></div>
+  <div class="phone-logo"><div class="logo"><div class="l1">Цифровая</div><div class="l2">БӘЙГЕ</div><div class="l3">командные скачки знаний</div></div><div class="sub" id="c-grade"></div></div>
   <div class="card orn-top">
     <h2 style="margin-top:0">Как тебя зовут?</h2>
     <input class="namein" id="c-name" maxlength="20" placeholder="Имя и фамилия" autocomplete="off">
@@ -172,6 +172,7 @@
 <script src="vendor/peerjs.min.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="js/testbus.js"></script>
+<script src="js/kz-art.js"></script>
 <script src="js/questions.js"></script>
 <script src="js/game.js"></script>
 </body>

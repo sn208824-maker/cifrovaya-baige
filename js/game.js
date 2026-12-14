@@ -20,28 +20,7 @@ function gradeLabel(g){return g==='all'?'Все классы (микс)':(g?g+' 
 var PLACE=['🥇','🥈','🥉','4','5','6'];
 
 /* ---------- графика ---------- */
-function horseSvg(color,num){
-  return '<svg viewBox="0 0 140 100" aria-hidden="true"><g class="hbody">'+
-  '<path class="leg l1" d="M44 60 L36 88"/><path class="leg l2" d="M52 60 L58 88"/>'+
-  '<path d="M32 46 C14 48 8 64 12 78 C20 68 25 61 36 56Z" fill="#3b2314"/>'+
-  '<ellipse cx="62" cy="52" rx="32" ry="15" fill="#9a6232"/>'+
-  '<path d="M82 44 L97 17 L110 22 L95 57 Z" fill="#9a6232"/>'+
-  '<path d="M97 14 L122 24 Q127 31 120 34 L103 31 Z" fill="#9a6232"/>'+
-  '<path d="M100 16 L103 5 L108 17Z" fill="#6d4420"/>'+
-  '<path d="M96 16 L83 46 L90 47 L102 19Z" fill="#3b2314"/>'+
-  '<circle cx="112" cy="24" r="2" fill="#111"/>'+
-  '<path class="leg l3" d="M84 60 L94 86"/><path class="leg l4" d="M78 62 L72 88"/>'+
-  '<path d="M49 39 H79 L76 61 H53 Z" fill="'+color+'" stroke="#fff" stroke-width="2.5"/>'+
-  '<path d="M51 58 H77" stroke="#fec50c" stroke-width="3"/>'+
-  (num!=null?'<text x="64" y="54" font-size="14" text-anchor="middle" fill="#fff" font-weight="900" font-family="Arial">'+num+'</text>':'')+
-  '<path d="M66 40 L73 55 L81 57" stroke="#2b2b40" stroke-width="6" fill="none" stroke-linecap="round"/>'+
-  '<path d="M60 41 L70 17 L81 21 L72 43Z" fill="'+color+'"/>'+
-  '<path d="M75 24 L90 32 L101 30" stroke="'+color+'" stroke-width="5" fill="none" stroke-linecap="round"/>'+
-  '<path d="M101 30 L113 29" stroke="#3b2314" stroke-width="1.6"/>'+
-  '<circle cx="76" cy="11" r="7" fill="#f2c79b"/>'+
-  '<path d="M68 10 Q76 -5 84 10 Z" fill="#fff" stroke="#16324a" stroke-width="1.2"/><path d="M67 10 H85" stroke="#16324a" stroke-width="2.2"/>'+
-  '</g></svg>';
-}
+function horseSvg(color,num){var i=num!=null?num-1:Math.max(0,TEAM.map(function(t){return t.c;}).indexOf(color));return '<img class="hav" src="assets/avatars/horse-'+i+'.png" alt="" draggable="false">';}
 function rays(g,n){var s='';for(var i=0;i<n;i++){var a=i*360/n;s+='<rect x="47" y="8" width="6" height="16" rx="3" transform="rotate('+a+' 50 50)"/>';}g.innerHTML=s;}
 $$('#rays,.rays2').forEach(function(g){rays(g,12);});
 function qrSvg(text,dark){
@@ -71,10 +50,11 @@ $('#btn-mute').onclick=function(){Snd.on=!Snd.on;localStorage.setItem('cbaige-mu
 $('#btn-fs').onclick=function(){if(!document.fullscreenElement){(document.documentElement.requestFullscreen||function(){}).call(document.documentElement);}else{document.exitFullscreen();}};
 
 function overlayMsg(html){var o=$('#overlay');o.innerHTML='<div class="msgbox">'+html+'</div>';o.classList.remove('hidden');}
-function overlayHide(){$('#overlay').classList.add('hidden');$('#overlay').innerHTML='';}
-function countdown(done){var o=$('#overlay');o.classList.remove('hidden');var seq=['3','2','1','Старт!'],i=0;
+function overlayHide(){$('#overlay').classList.add('hidden');$('#overlay').classList.remove('count-ov');$('#overlay').innerHTML='';}
+function countdown(done){var o=$('#overlay');o.classList.remove('hidden');o.classList.add('count-ov');var seq=['3','2','1','Старт!'],i=0;
   (function step(){if(i>=seq.length){overlayHide();done&&done();return;}o.innerHTML='<div class="count-n" style="'+(i===3?'font-size:min(22vw,200px)':'')+'">'+seq[i]+'</div>';if(i<3)Snd.beep();else Snd.go();i++;setTimeout(step,i===4?700:900);})();}
 
+$$('canvas.kzflag').forEach(function(c){if(window.KZ)KZ.flag(c.getContext('2d'),c.width,c.height);});
 var params=new URLSearchParams(location.search);
 var ROOM=(params.get('r')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 var BASE=location.origin+location.pathname;
@@ -100,6 +80,7 @@ function genCode(){var s='';var a=new Uint8Array(4);crypto.getRandomValues(a);fo
 
 function hostInit(){
   document.body.classList.add('host');
+  (function(){var sc=document.createElement('script');sc.type='module';sc.src='js/race3d.js';sc.onerror=function(){window.Race3D={ok:false,failed:true};};document.body.appendChild(sc);})();
   $('#author-card').innerHTML=$('#author-tpl').innerHTML;
   $$('#author-card .cqr').forEach(function(a){a.innerHTML=qrSvg(a.getAttribute('data-qr'));});
   var saved=null;try{saved=JSON.parse(localStorage.getItem('cbaige-host')||'null');}catch(e){}
@@ -119,7 +100,7 @@ function hostInit(){
   $('#btn-back').onclick=function(){if(allPlayers().length&&!confirm('Вернуться к настройкам? Игроки останутся в комнате.'))return;H.phase='setup';save();renderSetup();show('s-setup');};
   $('#btn-stop').onclick=function(){if(confirm('Завершить скачки сейчас? Места распределятся по текущему положению коней.'))endRace();};
   $('#btn-again').onclick=again;
-  $('#btn-new').onclick=function(){if(!confirm('Начать новую игру? Комната закроется, ученикам нужно будет сканировать новый QR-код.'))return;try{peer&&peer.destroy();}catch(e){}peer=null;conns={};localStorage.removeItem('cbaige-host');H=newH(H);renderSetup();show('s-setup');};
+  $('#btn-new').onclick=function(){if(!confirm('Начать новую игру? Комната закроется, ученикам нужно будет сканировать новый QR-код.'))return;stop3D();try{peer&&peer.destroy();}catch(e){}peer=null;conns={};localStorage.removeItem('cbaige-host');H=newH(H);renderSetup();show('s-setup');};
 }
 function renderSetup(){
   var g=$('#grades');g.innerHTML='';
@@ -220,7 +201,7 @@ function answer(p,d){
   if(H.phase!=='race'||!p.q||p.q.id!==d.qid)return;
   var Q=BYID[p.q.id],k=parseInt(d.k,10);var ok=p.q.order[k]===Q.correct;var sec=(Date.now()-p.q.at)/1000;
   var gain,bonus=0;
-  if(ok){bonus=Math.max(0,Math.round(5*(1-Math.max(0,sec-3)/15)));gain=10+bonus;p.ok++;lastMoveSeen[p.team]=Date.now();}
+  if(ok){bonus=Math.max(0,Math.round(5*(1-Math.max(0,sec-3)/15)));gain=10+bonus;p.ok++;lastMoveSeen[p.team]=Date.now();if(use3D())Race3D.boost(p.team);}
   else{gain=-Math.min(4,p.pts);p.bad++;}
   p.pts+=gain;p.q=null;
   send(p.pid,{t:'res',ok:ok,gain:gain,bonus:bonus,right:Q.options[Q.correct],explain:Q.explain||'',pts:p.pts});
@@ -228,7 +209,7 @@ function answer(p,d){
   var tg=target();if(activeTeams().some(function(i){return teamProg(i)>=tg;}))endRace();
 }
 /* лобби */
-function showLobby(){
+function showLobby(){if(window.Race3D&&window.Race3D.ok)Race3D.stop();
   var url=BASE+'?'+TESTQ+'r='+H.code;
   $('#qr-big').innerHTML=qrSvg(url);$('#room-code').textContent=H.code;$('#join-url').textContent=(BASE+'?r='+H.code).replace(/^https?:\/\//,'');
   $('#lobby-grade').textContent=gradeLabel(H.grade)+' · '+LENS[H.len].t.toLowerCase()+' дистанция';
@@ -252,13 +233,20 @@ function startRace(){
   var empty=[];for(var i=0;i<H.nTeams;i++)if(!members(i).length)empty.push(H.teams[i].name);
   if(empty.length&&!confirm('В команде '+empty.join(', ')+' нет игроков. Начать без неё?'))return;
   H.phase='count';save();bcast({t:'count'});
+  allPlayers().forEach(function(p){p.pts=0;p.ok=0;p.bad=0;});showRace(true);
   countdown(function(){
     H.phase='race';H.startedAt=Date.now();save();showRace();
     allPlayers().forEach(function(p){p.q=null;if(conns[p.pid])sendQ(p);});
     sendState();startTicker();
   });
 }
-function showRace(){$('#race-title').textContent='Цифровая бәйге · '+gradeLabel(H.grade);$('#race-tgt').textContent='Финиш: '+target()+' очков в среднем на игрока';buildTrack();renderRace();show('s-race');}
+function use3D(){return !ROOM&&!!(window.Race3D&&window.Race3D.ok);}
+function teamsArr(){return activeTeams().map(function(i){return {i:i,name:H.teams[i].name,color:TEAM[i].c};});}
+function progMap(){var tg=target(),m={};activeTeams().forEach(function(i){m[i]=Math.min(1,teamProg(i)/tg);});return m;}
+function setup3D(intro){var on=use3D();$('#track').classList.toggle('hidden',on);$('#track3d').classList.toggle('hidden',!on);if(!on)return;
+  Race3D.mount($('#track3d-canvas'));Race3D.setTeams(teamsArr());Race3D.setProgress(progMap());if(intro)Race3D.intro();else Race3D.race();}
+window.addEventListener('race3d',function(){if(!ROOM&&H&&(H.phase==='race'||H.phase==='count')&&!$('#s-race').classList.contains('hidden'))setup3D(false);});
+function showRace(intro){var tt='Цифровая бәйге · '+gradeLabel(H.grade),tg='Финиш: '+target()+' очков в среднем на игрока';$('#race-title').textContent=tt;$('#race-tgt').textContent=tg;$('#race-title3').textContent=tt;$('#race-tgt3').textContent=tg;buildTrack();show('s-race');setup3D(intro);renderRace();}
 var builtFor='';
 function buildTrack(){
   var act=activeTeams();builtFor=act.join(',');
@@ -280,6 +268,7 @@ function renderRace(){
   var rank=act.slice().sort(function(a,b){return teamProg(b)-teamProg(a);});
   $('#tlist').innerHTML=rank.map(function(i,k){return '<div class="ti" style="--c:'+TEAM[i].c+'"><span class="pl">'+PLACE[k]+'</span><span class="nm">'+esc(H.teams[i].name)+'</span><span class="bar"><i style="width:'+Math.min(100,teamProg(i)/tg*100)+'%"></i></span></div>';}).join('');
   $('#toplist').innerHTML=topPlayers(6).map(plItem).join('');
+  if(use3D()){Race3D.setTeams(teamsArr());Race3D.setProgress(progMap());}
 }
 function topPlayers(n){return allPlayers().sort(function(a,b){return b.pts-a.pts||b.ok-a.ok;}).slice(0,n);}
 function plItem(p,k){return '<li style="--c:'+TEAM[p.team].c+'"><span>'+(k<3?PLACE[k]:(k+1)+'.')+'</span><span class="dot"></span><span>'+esc(p.name)+'</span><span class="pts">'+p.pts+'</span></li>';}
@@ -293,7 +282,8 @@ function endRace(){
   H.result=activeTeams().map(function(i){return {i:i,name:H.teams[i].name,color:TEAM[i].c,prog:teamProg(i),f:Math.min(1,teamProg(i)/tg),n:members(i).length};}).sort(function(a,b){return b.prog-a.prog;});
   save();renderRace();
   allPlayers().forEach(function(p){send(p.pid,endMsg(p));});
-  setTimeout(function(){showEnd(true);},900);
+  var w3=use3D();if(w3&&H.result[0])Race3D.finish(H.result[0].i);
+  setTimeout(function(){showEnd(true);},w3?4800:900);
 }
 function endMsg(p){
   var place=0;H.result.forEach(function(r,k){if(r.i===p.team)place=k+1;});
@@ -305,14 +295,17 @@ function showEnd(fx){
   $('#win-title').innerHTML=w?'🏆 Победила команда «'+esc(w.name)+'»!':'Скачки завершены';
   var order=[1,0,2];var pod='';
   order.forEach(function(k){var r=R[k];if(!r)return;pod+='<div class="pod p'+(k+1)+'" style="--c:'+r.color+'">'+horseSvg(r.color,r.i+1)+'<div class="blk"><div class="pn">'+PLACE[k]+'</div>'+esc(r.name)+'<br><small>'+Math.round(r.prog)+' очк. · 👤'+r.n+'</small></div></div>';});
-  $('#podium').innerHTML=pod;
+  if(use3D()&&R.length){Race3D.setTeams(teamsArr());$('#podium').innerHTML='<div class="podium3d" id="podium3d"></div><div class="podlabels">'+[1,0,2].map(function(k){var r=R[k];return r?'<div class="pl3 p'+(k+1)+'" style="--c:'+r.color+'"><b>'+PLACE[k]+'</b> '+esc(r.name)+'<small>'+Math.round(r.prog)+' очк. · 👤'+r.n+'</small></div>':'<div></div>';}).join('')+'</div>';}
+  else $('#podium').innerHTML=pod;
   $('#end-teams').innerHTML=R.map(function(r,k){return '<div class="ti" style="--c:'+r.color+'"><span class="pl">'+PLACE[k]+'</span><span class="nm">'+esc(r.name)+'</span><span class="bar"><i style="width:'+(r.f*100)+'%"></i></span><b>'+Math.round(r.prog)+'</b></div>';}).join('');
   $('#end-top').innerHTML=topPlayers(5).map(plItem).join('');
   $('#end-best').innerHTML=R.map(function(r){var b=members(r.i).sort(function(a,c){return c.pts-a.pts;})[0];return b?'<li style="--c:'+r.color+'"><span class="dot"></span><span>'+esc(r.name)+': <b>'+esc(b.name)+'</b></span><span class="pts">'+b.pts+'</span></li>':'';}).join('');
   show('s-end');
+  if(use3D()&&R.length)Race3D.podium($('#podium3d'),R);
   if(fx){Snd.fanfare();confetti();}
 }
-function again(){
+function stop3D(){if(window.Race3D&&window.Race3D.ok){Race3D.stop();Race3D.reset();}}
+function again(){stop3D();
   allPlayers().forEach(function(p){p.pts=0;p.ok=0;p.bad=0;p.q=null;});
   H.result=null;H.phase='lobby';lastMoveSeen={};save();
   bcast({t:'lobby'});bcast({t:'info',teams:teamsInfo(),phase:'lobby',grade:gradeLabel(H.grade)});
@@ -397,7 +390,7 @@ function doJoin(){
   C.saved={pid:C.pid,name:name,team:C.pick};localStorage.setItem(SKEY,JSON.stringify(C.saved));
   if(!csend({t:'join',pid:C.pid,name:name,team:C.pick}))toast('Нет связи, пробуем снова…');
 }
-function head(sel){$(sel).innerHTML='🐎 '+esc(C.name)+' · «'+esc(C.teamName)+'»';}
+function head(sel){$(sel).innerHTML='<img class="hav-mini" src="assets/avatars/horse-'+C.team+'.png" alt="">'+esc(C.name)+' · «'+esc(C.teamName)+'»';}
 function setTeamColor(c){C.color=c;document.documentElement.style.setProperty('--tc',c);}
 function showWait(text){
   head('#w-me');$('#w-horse').innerHTML='<div class="bighorse">'+horseSvg(C.color,C.team+1)+'</div>';
@@ -458,6 +451,6 @@ function showEndC(d){
   if(d.place===1){Snd.fanfare();confetti();}
 }
 
-window.__BAIGE={get H(){return H;},get C(){return C;},BYID:BYID};
+window.__BAIGE={get H(){return H;},get C(){return C;},BYID:BYID,get r3(){return window.Race3D&&window.Race3D.snapshotState?window.Race3D.snapshotState():null;}};
 if(ROOM)clientInit();else hostInit();
 })();
