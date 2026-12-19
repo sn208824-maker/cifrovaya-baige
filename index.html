@@ -3,14 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Цифровая бәйге — командные скачки знаний по информатике</title>
-<meta name="description" content="Командная игра-скачки для класса: ученики отвечают на вопросы по информатике и цифровой грамотности со своих телефонов, а кони команд мчатся к финишу на экране учителя. Автор: Сагидуллина Надежда Юрьевна.">
+<title>Цифровая бәйге — скачки знаний по информатике</title>
+<meta name="description" content="Интерактивная игра-скачки для класса: каждый сам за себя (до 10 коней) или командный режим. Ученики отвечают на вопросы по информатике со своих телефонов, а батыры и наездницы мчатся к финишу на экране учителя. Автор: Сагидуллина Надежда Юрьевна.">
 <meta property="og:title" content="Цифровая бәйге — скачки знаний">
-<meta property="og:description" content="Информатика и цифровая грамотность, 2–11 классы. Вход по QR-коду, вся команда отвечает со своих телефонов.">
+<meta property="og:description" content="Информатика и цифровая грамотность, 2–11 классы. Личный зачёт до 10 всадников и командный режим. Вход по QR-коду.">
 <meta name="theme-color" content="#00afca">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%8E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
-<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 </head>
 <body>
 <div class="orn-band"></div>
@@ -18,47 +17,88 @@
 
 <!-- ===== ЭКРАН УЧИТЕЛЯ: НАСТРОЙКА ===== -->
 <section id="s-setup" class="screen hidden">
-  <div class="banner"><img class="hero-img" src="assets/hero-jockeys.jpg" alt="Юные жокеи на бәйге в казахской степи"><canvas class="kzflag" width="480" height="240" aria-label="Флаг Республики Казахстан"></canvas></div>
-  <div class="logo big-logo"><div class="l1">Цифровая</div><div class="l2">БӘЙГЕ</div><div class="l3">командные скачки знаний</div></div>
-  <div class="subline">Информатика и цифровая грамотность · 2–11 классы</div>
+  <div class="banner">
+    <img class="hero-img" src="assets/track-bg.jpg" alt="Казахская степь и финишная арка Цифровой бәйге">
+    <div class="hero-riders" aria-hidden="true">
+      <img src="assets/riders/boy1.png" class="hr r1" alt="">
+      <img src="assets/riders/girl1.png" class="hr r2" alt="">
+      <img src="assets/riders/boy2.png" class="hr r3" alt="">
+      <img src="assets/riders/girl2.png" class="hr r4" alt="">
+      <img src="assets/riders/boy3.png" class="hr r5" alt="">
+      <img src="assets/riders/girl3.png" class="hr r6" alt="">
+    </div>
+    <canvas class="kzflag" width="480" height="240" aria-label="Флаг Республики Казахстан"></canvas>
+  </div>
+  <div class="logo big-logo"><div class="l1">Цифровая</div><div class="l2">БӘЙГЕ</div><div class="l3">интерактивные скачки знаний</div></div>
+  <div class="subline">Информатика и цифровая грамотность · 2–11 классы · до 10 всадников</div>
   <div id="resume" class="card hidden"></div>
   <div class="grid2">
     <div class="card orn-top">
-      <h2>1. Выберите класс</h2>
+      <h2>1. Режим игры</h2>
+      <div class="mode-grid" id="modes">
+        <button type="button" class="mode-card on" data-mode="solo">
+          <div class="mc-ico">🏆</div>
+          <div class="mc-body">
+            <div class="mc-title">Каждый сам за себя</div>
+            <div class="mc-sub">До 10 коней одновременно · каждый ученик выбирает батыра или наездницу · таблица мест 1–10</div>
+          </div>
+        </button>
+        <button type="button" class="mode-card" data-mode="team">
+          <div class="mc-ico">👥</div>
+          <div class="mc-body">
+            <div class="mc-title">Командный режим</div>
+            <div class="mc-sub">2–4 команды · весь класс делится на команды · коня двигает средний результат команды</div>
+          </div>
+        </button>
+      </div>
+
+      <h2 style="margin-top:.95em">2. Выберите класс</h2>
       <div class="row" id="grades"></div>
-      <h2 style="margin-top:.9em">2. Сколько команд?</h2>
-      <div class="row" id="nteams"></div>
-      <div class="tnames" id="tnames"></div>
-      <div class="hint" style="margin-top:6px">Названия команд можно изменить: нажмите на имя.</div>
-      <h2 style="margin-top:.9em">3. Длина скачек</h2>
+
+      <div id="solo-cfg" class="cfg-box">
+        <div class="solo-pill">🐎 <b>Личный зачёт:</b> до 10 учеников на отдельных конях. Каждый введёт имя и выберет всадника из 6 персонажей (3 батыра и 3 девушки).</div>
+      </div>
+
+      <div id="team-cfg" class="cfg-box hidden">
+        <h2 style="margin-top:.9em">3. Сколько команд?</h2>
+        <div class="row" id="nteams"></div>
+        <div class="tnames" id="tnames"></div>
+        <div class="hint" style="margin-top:6px">Названия команд можно изменить: нажмите на имя.</div>
+      </div>
+
+      <h2 style="margin-top:.9em" id="len-heading">3. Длина скачек</h2>
       <div class="row" id="lens"></div>
+
       <button class="big" id="btn-create">Открыть комнату ▶</button>
     </div>
+
     <div>
       <div class="card rules">
         <h2>Как играть</h2>
-        <ol>
-          <li>Учитель выбирает класс и команды и открывает комнату.</li>
-          <li>Ученики сканируют QR-код, вводят имя и выбирают команду. В команде может быть сколько угодно игроков.</li>
-          <li>После «Старта» каждый отвечает на вопросы на своём телефоне.</li>
-          <li>Верный ответ двигает коня команды вперёд, а быстрый ответ даёт бонус. Ошибка немного тормозит.</li>
-          <li>Скорость коня считается как <b>среднее по команде</b>, поэтому важно, чтобы отвечал каждый.</li>
+        <ol id="rules-list">
+          <li>Учитель выбирает режим, класс и открывает комнату.</li>
+          <li>Ученики сканируют QR-код с телефонов, вводят <b>своё имя</b> и выбирают всадника (или команду).</li>
+          <li>После «Старта» каждый отвечает на вопросы по информатике в своём темпе.</li>
+          <li>Верный и быстрый ответ ускоряет коня — появляются золотые искры и рывок к финишной арке!</li>
+          <li>На финише открывается <b>пьедестал 1–3 места</b> и полная таблица результатов (место, имя, точность, скорость, очки) для выставления оценок.</li>
         </ol>
       </div>
       <div class="card student-entry">
         <h2>Я ученик</h2>
-        <div class="row"><input id="code-in" maxlength="6" placeholder="КОД" autocomplete="off"><button class="btn2" id="btn-code">Войти</button></div>
+        <p class="hint" style="margin:0 0 8px">Если на экране учителя виден 4-значный код комнаты, введите его здесь:</p>
+        <div class="codeform"><input id="in-code" maxlength="6" placeholder="КОД" autocomplete="off"><button class="btn2" id="btn-enter">Войти</button></div>
       </div>
-      <div class="card author" id="author-card"></div>
+      <div class="card author-card" data-author></div>
     </div>
   </div>
 </section>
 
 <!-- ===== ЛОББИ ===== -->
 <section id="s-lobby" class="screen hidden">
-  <div class="grid2" style="grid-template-columns:1fr 1.5fr">
+  <div class="grid2" style="grid-template-columns:1fr 1.65fr">
     <div class="card qrbox orn-top">
-      <div class="lobby-logo"><div class="logo"><div class="l1">Цифровая</div><div class="l2">БӘЙГЕ</div><div class="l3">командные скачки знаний</div></div></div><h2 style="margin-top:0">Сканируйте и присоединяйтесь!</h2>
+      <div class="lobby-logo"><div class="logo"><div class="l1">Цифровая</div><div class="l2">БӘЙГЕ</div><div class="l3" id="lobby-mode-tag">личный зачёт</div></div></div>
+      <h2 style="margin-top:0">Сканируйте и присоединяйтесь!</h2>
       <div class="qrbig" id="qr-big"></div>
       <div class="roomcode" id="room-code">----</div>
       <div class="hint">код комнаты</div>
@@ -66,9 +106,16 @@
     </div>
     <div>
       <div class="card">
-        <h2 style="margin-top:0"><span id="lobby-grade"></span> · игроков: <span id="lobby-count">0</span></h2>
-        <div class="teamcols" id="teamcols"></div>
-        <div class="hint" style="margin-top:8px">Чтобы убрать лишнего игрока (дубль, ошибка в имени), нажмите на его имя.</div>
+        <div class="lobby-head">
+          <h2 style="margin:0"><span id="lobby-grade"></span> · <span id="lobby-count-wrap">участников: <span id="lobby-count">0</span></span></h2>
+          <div class="bot-tools">
+            <button class="btn-chip" id="btn-add-bot" type="button">+ Добавить бота</button>
+            <button class="btn-chip accent" id="btn-fill-bots" type="button">🐎 Демо (8 коней)</button>
+          </div>
+        </div>
+        <div id="lobby-solo-grid" class="solo-grid hidden"></div>
+        <div id="teamcols" class="teamcols hidden"></div>
+        <div class="hint" style="margin-top:8px">Чтобы убрать участника (дубль или ошибка в имени), нажмите на его карточку.</div>
         <button class="big" id="btn-start" disabled>Старт! 🏁</button>
         <div class="racebar"><button class="btn2" id="btn-back">← Настройки</button></div>
       </div>
@@ -79,63 +126,109 @@
 <!-- ===== СКАЧКИ ===== -->
 <section id="s-race" class="screen hidden">
   <div class="racewrap">
-    <div>
-      <div class="track3d hidden" id="track3d"><div class="t3c" id="track3d-canvas"></div><div class="hud"><div class="ttl" id="race-title3"></div><div class="tgt" id="race-tgt3"></div></div></div>
-      <div class="track" id="track">
-        <div class="sky">
-          <svg class="sunbig" viewBox="0 0 100 100"><g fill="#fec50c"><circle cx="50" cy="50" r="20"/><g class="rays2"></g></g></svg>
-          <svg class="hills" viewBox="0 0 1000 70" preserveAspectRatio="none"><path d="M0 70 L0 40 Q120 10 260 38 T520 30 T780 36 T1000 26 L1000 70Z" fill="#a8d86a"/><path d="M0 70 L0 55 Q200 35 400 52 T800 48 T1000 50 L1000 70Z" fill="#93cc55"/><g fill="#fff" stroke="#c9a46a" stroke-width="2"><path d="M140 52 q18 -22 36 0 z"/><path d="M820 50 q16 -20 32 0 z"/></g><g fill="#d84a3a"><rect x="154" y="44" width="8" height="8"/><rect x="832" y="42" width="8" height="8"/></g></svg>
+    <div class="race-main">
+      <div class="track2d" id="track2d">
+        <div class="t2c" id="track2d-canvas"></div>
+        <div class="hud">
           <div class="ttl" id="race-title">Цифровая бәйге</div>
-          <div class="tgt" id="race-tgt"></div>
+          <div class="hud-right">
+            <div class="finish-timer hidden" id="finish-timer"></div>
+            <div class="tgt" id="race-tgt"></div>
+          </div>
         </div>
-        <div class="lanes" id="lanes"></div>
       </div>
-      <div class="racebar"><button class="btn2" id="btn-stop">Завершить скачки</button></div>
+      <div class="racebar">
+        <button class="btn2" id="btn-stop">Завершить заезд 🏁</button>
+      </div>
     </div>
     <div class="side">
-      <div class="card"><h2 style="margin-top:0">Команды</h2><div class="tlist" id="tlist"></div><div class="hint">Очки команды ÷ число игроков</div></div>
-      <div class="card"><h2 style="margin-top:0">Лучшие игроки</h2><ul class="plist" id="toplist"></ul></div>
+      <div class="card side-card">
+        <h2 style="margin-top:0" id="side-title">Зачёт всадников</h2>
+        <div class="tlist" id="tlist"></div>
+        <div class="hint" id="side-hint">Первым до финишной арки — 1-е место!</div>
+      </div>
+      <div class="card side-card" id="side-top-card">
+        <h2 style="margin-top:0">Лучшие игроки</h2>
+        <ul class="plist" id="toplist"></ul>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- ===== ФИНИШ ===== -->
 <section id="s-end" class="screen hidden">
-  <div class="card orn-top">
+  <div class="card orn-top end-hero">
     <div class="winner-title" id="win-title"></div>
+    <div class="winner-sub" id="win-sub"></div>
     <div class="podium" id="podium"></div>
   </div>
-  <div class="grid2">
-    <div class="card"><h2 style="margin-top:0">Все команды</h2><div class="tlist" id="end-teams"></div></div>
-    <div class="card"><h2 style="margin-top:0">Лучшие игроки</h2><ul class="plist" id="end-top"></ul><h2>Лучший в каждой команде</h2><ul class="plist" id="end-best"></ul></div>
+
+  <!-- Личный зачёт: таблица 1–10 для учителя -->
+  <div class="card" id="end-solo-table-wrap">
+    <h2 style="margin-top:0">📊 Итоговая таблица мест (для оценивания)</h2>
+    <div class="table-scroll">
+      <table class="res-table" id="end-solo-table">
+        <thead>
+          <tr>
+            <th>Место</th>
+            <th>Всадник</th>
+            <th>Имя ученика</th>
+            <th>Верных</th>
+            <th>Точность</th>
+            <th>Ср. время</th>
+            <th>Очки</th>
+          </tr>
+        </thead>
+        <tbody id="end-solo-tbody"></tbody>
+      </table>
+    </div>
   </div>
-  <div class="racebar"><button class="btn2" id="btn-again">↻ Ещё заезд (те же игроки)</button><button class="btn2" id="btn-new">Новая игра</button></div>
+
+  <!-- Командный зачёт -->
+  <div class="grid2 hidden" id="end-team-wrap">
+    <div class="card"><h2 style="margin-top:0">Все команды</h2><div class="tlist" id="end-teams"></div></div>
+    <div class="card">
+      <h2 style="margin-top:0">Лучшие игроки</h2>
+      <ul class="plist" id="end-top"></ul>
+      <h2>Лучший в каждой команде</h2>
+      <ul class="plist" id="end-best"></ul>
+    </div>
+  </div>
+
+  <div class="racebar">
+    <button class="big" style="width:auto;padding:12px 26px;margin-top:0" id="btn-again">↻ Ещё заезд (те же участники)</button>
+    <button class="btn2" id="btn-new">Новая игра</button>
+  </div>
 </section>
 
 <!-- ===== ТЕЛЕФОН УЧЕНИКА ===== -->
 <section id="c-connect" class="screen hidden center">
-  <div class="phone-logo"><div class="logo"><div class="l1">Цифровая</div><div class="l2">БӘЙГЕ</div><div class="l3">командные скачки знаний</div></div></div>
+  <div class="phone-logo"><div class="logo"><div class="l1">Цифровая</div><div class="l2">БӘЙГЕ</div><div class="l3">скачки знаний</div></div></div>
   <div class="card"><div class="spinner"></div><p id="c-status" style="font-weight:800">Подключаемся…</p></div>
 </section>
+
 <section id="c-join" class="screen hidden">
-  <div class="phone-logo"><div class="logo"><div class="l1">Цифровая</div><div class="l2">БӘЙГЕ</div><div class="l3">командные скачки знаний</div></div><div class="sub" id="c-grade"></div></div>
+  <div class="phone-logo"><div class="logo"><div class="l1">Цифровая</div><div class="l2">БӘЙГЕ</div><div class="l3" id="c-mode-sub">личный зачёт</div></div><div class="sub" id="c-grade"></div></div>
   <div class="card orn-top">
     <h2 style="margin-top:0">Как тебя зовут?</h2>
-    <input class="namein" id="c-name" maxlength="20" placeholder="Имя и фамилия" autocomplete="off">
-    <h2>Выбери свою команду</h2>
-    <div class="jteams" id="c-teams"></div>
-    <button class="big" id="c-go">Поехали! 🐎</button>
+    <input class="namein" id="c-name" maxlength="20" placeholder="Например: Аяна или Диас" autocomplete="off">
+    <h2 id="c-pick-title">Выбери своего всадника</h2>
+    <div class="rider-grid hidden" id="c-riders"></div>
+    <div class="jteams hidden" id="c-teams"></div>
+    <button class="big" id="c-go">Выйти на старт! 🐎</button>
   </div>
 </section>
+
 <section id="c-wait" class="screen hidden center">
   <div class="phead"><span class="me" id="w-me"></span></div>
   <div class="card">
     <div id="w-horse"></div>
     <h2 id="w-team"></h2>
     <p style="font-weight:800" id="w-text">Ждём, когда учитель нажмёт «Старт».<br>Смотри на большой экран!</p>
-    <button class="btn2" id="w-change">Сменить команду</button>
+    <button class="btn2" id="w-change">Сменить выбор</button>
   </div>
 </section>
+
 <section id="c-q" class="screen hidden">
   <div class="phead"><span class="me" id="q-me"></span><span class="pts" id="q-pts">0</span></div>
   <div class="minitr" id="q-mini"></div>
@@ -147,14 +240,15 @@
     <div id="q-fb"></div>
   </div>
 </section>
+
 <section id="c-end" class="screen hidden center">
   <div class="phead"><span class="me" id="e-me"></span></div>
   <div class="card orn-top">
     <div id="e-horse"></div>
     <div class="winner-title" id="e-title" style="font-size:1.7em"></div>
-    <p id="e-stats" style="font-weight:800;font-size:1.1em"></p>
+    <p id="e-stats" style="font-weight:800;font-size:1.05em"></p>
     <div class="tlist" id="e-teams" style="text-align:left"></div>
-    <p class="hint">Смотри итоги на большом экране!</p>
+    <p class="hint">Смотри полную таблицу мест на большом экране!</p>
   </div>
 </section>
 
@@ -165,7 +259,7 @@
   <div class="author-name">Автор: Сагидуллина Надежда Юрьевна</div>
   <div class="contacts"><div class="c-title">Связаться с автором</div><div class="c-grid">
     <div class="c-item"><a class="cbtn ig" href="https://www.instagram.com/skaibynadezhda/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="#fff"/></svg><span>Instagram @skaibynadezhda</span></a><a class="cqr" data-qr="https://www.instagram.com/skaibynadezhda/" href="https://www.instagram.com/skaibynadezhda/" target="_blank" rel="noopener" title="Открыть Instagram"></a><div class="cqr-l">Instagram</div></div>
-    <div class="c-item"><a class="cbtn wa" href="https://wa.me/77760221292" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.4-3c-.3-.4.3-.4.7-1.300.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1 2.1-.2 3.6a10 10 0 0 0 4.4 4.2c1.6.7 2.3.7 3.1.6.5-.1 1.5-.6 1.700-1.2.2-.6.2-1.100.1-1.200z"/></svg><span>WhatsApp +7 776 022 12 92</span></a><a class="cqr" data-qr="https://wa.me/77760221292" href="https://wa.me/77760221292" target="_blank" rel="noopener" title="Написать в WhatsApp"></a><div class="cqr-l">WhatsApp</div></div>
+    <div class="c-item"><a class="cbtn wa" href="https://wa.me/77760221292" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.4-3c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1 2.1-.2 3.6a10 10 0 0 0 4.4 4.2c1.6.7 2.3.7 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2z"/></svg><span>WhatsApp +7 776 022 12 92</span></a><a class="cqr" data-qr="https://wa.me/77760221292" href="https://wa.me/77760221292" target="_blank" rel="noopener" title="Написать в WhatsApp"></a><div class="cqr-l">WhatsApp</div></div>
   </div></div>
 </template>
 
@@ -174,6 +268,7 @@
 <script src="js/testbus.js"></script>
 <script src="js/kz-art.js"></script>
 <script src="js/questions.js"></script>
+<script src="js/race2d.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
