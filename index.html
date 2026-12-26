@@ -270,5 +270,133 @@
 <script src="js/questions.js"></script>
 <script src="js/race2d.js"></script>
 <script src="js/game.js"></script>
+<!-- SKAI-SOUND-MODULE -->
+<style id="skai-snd-style">
+#skai-snd{position:fixed;z-index:2147483000;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:7px 14px;border-radius:999px;font:800 14px/1.1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.28);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .12s,filter .12s}
+#skai-snd:hover{filter:brightness(1.07)}
+#skai-snd:active{transform:scale(.96)}
+#skai-snd:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#skai-snd.skai-off{filter:grayscale(.6) brightness(.92)}
+#skai-snd .skai-snd-ico{font-size:17px;line-height:1}
+#skai-snd.skai-dock{position:static;z-index:auto;min-height:0;box-shadow:none;flex:none}
+@media (max-width:480px){#skai-snd{min-height:36px;padding:6px 11px;font-size:13px}#skai-snd .skai-snd-ico{font-size:15px}}
+@media print{#skai-snd{display:none!important}}
+
+.tools #skai-snd.skai-snd-pill,.tools #btn-mute.skai-snd-pill{position:static;width:auto;height:46px;line-height:1;padding:0 14px;border-radius:999px;font-size:15px;font-weight:800;color:#0b3a5b;display:inline-flex;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+body.student .tools #skai-snd.skai-snd-pill,body.student .tools #btn-mute.skai-snd-pill{width:auto;height:40px;font-size:13px;line-height:1;padding:0 11px}
+
+</style>
+<script id="skai-snd-script">
+(function(){
+'use strict';
+if(window.SkAiSound)return;
+var KEY='skai-sound-cifrovaya-baige',MODE='baige';
+var on=true;try{var v=localStorage.getItem(KEY);if(v==='0')on=false;else if(v==='1')on=true;}catch(e){}
+function save(){try{localStorage.setItem(KEY,on?'1':'0');}catch(e){}}
+var listeners=[];
+var S={key:KEY,log:[],isOn:function(){return on;},onChange:function(f){listeners.push(f);f(on);},
+ set:function(v){on=!!v;save();listeners.forEach(function(f){try{f(on);}catch(e){}});paintAll();if(on){S.resume();S.play('click');}},
+ toggle:function(){S.set(!on);},
+ ctx:null,
+ resume:function(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!S.ctx){S.ctx=new AC();}if(S.ctx.state==='suspended'){var p=S.ctx.resume();if(p&&p.catch)p.catch(function(){});}return S.ctx;}catch(e){return null;}},
+ play:function(name,force){S.log.push(name+(on?'':' (muted)'));if(S.log.length>200)S.log.shift();if(!on&&!force)return;var a=S.resume();if(!a)return;var t=a.currentTime+.01;(FX[name]||FX.click)(a,t);}
+};
+function tone(a,f,t,d,type,vol,slide){var o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.04);}
+function wood(a,t,vol){var n=Math.floor(a.sampleRate*.06),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+ var s=a.createBufferSource();s.buffer=b;var f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=1400;f.Q.value=1.2;var g=a.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);}
+var FX={
+ click:function(a,t){tone(a,880,t,.06,'sine',.07,660);},
+ select:function(a,t){tone(a,740,t,.07,'triangle',.08);},
+ move:function(a,t){wood(a,t,.16);tone(a,330,t,.09,'triangle',.09,180);},
+ capture:function(a,t){wood(a,t,.2);tone(a,240,t,.12,'triangle',.11,110);wood(a,t+.09,.14);tone(a,200,t+.09,.12,'triangle',.08,100);},
+ pair:function(a,t){[659.25,830.61,987.77].forEach(function(f,i){tone(a,f,t+i*.06,.2,'triangle',.08);});},
+ correct:function(a,t){[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(a,f,t+i*.07,.28,'triangle',.09);tone(a,f*2,t+i*.07,.18,'sine',.025);});},
+ wrong:function(a,t){tone(a,392,t,.16,'sine',.09,370);tone(a,311.13,t+.15,.28,'sine',.08,294);},
+ win:function(a,t){[[523.25,0,.18],[659.25,.16,.18],[783.99,.32,.18],[1046.5,.48,.42],[880,.92,.16],[1046.5,1.08,.7]].forEach(function(n){tone(a,n[0],t+n[1],n[2],'triangle',.1);tone(a,n[0]/2,t+n[1],n[2],'sine',.05);});[523.25,659.25,783.99].forEach(function(f){tone(a,f,t+1.08,1.0,'sine',.035);});}
+};
+window.SkAiSound=S;
+['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){S.resume();},{capture:true,passive:true});});
+
+function label(){return on?'Звук вкл':'Звук выкл';}
+function icon(){return on?'🔊':'🔇';}
+function paintAll(){
+ var b=document.getElementById('skai-snd')||document.querySelector('[data-skai-snd]');
+ if(b&&b.querySelector('.skai-snd-txt')){b.querySelector('.skai-snd-ico').textContent=icon();b.querySelector('.skai-snd-txt').textContent=label();b.classList.toggle('skai-off',!on);b.setAttribute('aria-pressed',on?'true':'false');b.title=on?'Выключить звук':'Включить звук';}
+ if(MODE==='mahjong'){var t=document.getElementById('tb-sound');if(t){t.textContent=icon()+' '+label();t.setAttribute('aria-pressed',on?'true':'false');t.title=on?'Выключить звук':'Включить звук';}}
+}
+function makeBtn(){
+ var b=document.getElementById('skai-snd');
+ if(!b){b=document.createElement('button');b.type='button';b.id='skai-snd';b.innerHTML='<span class="skai-snd-ico" aria-hidden="true"></span><span class="skai-snd-txt"></span>';document.body.appendChild(b);}
+ b.setAttribute('aria-label','Звук вкл/выкл');
+ b.onclick=function(e){e.preventDefault();e.stopPropagation();S.toggle();};
+ return b;
+}
+function ready(f){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f();}
+
+ready(function(){
+ if(MODE==='mahjong'){
+  var api=window.__EMC||window.__INF;if(!api||!api.SoundFX)return;
+  var F=api.SoundFX;
+  F.enabled=on;
+  S.onChange(function(v){F.enabled=v;try{api.sSet();}catch(e){}});
+  var map={select:'click',blocked:'wrong',matchOpen:'pair',correct:'correct',wrong:'wrong',shuffle:'pair',victory:'win'};
+  Object.keys(map).forEach(function(k){var orig=F[k];F[k]=function(){S.log.push('mahjong.'+k+(F.enabled?'':' (muted)'));return orig.apply(F,arguments);};});
+  var tb=document.getElementById('tb-sound');
+  if(tb){tb.onclick=null;tb.addEventListener('click',function(){S.toggle();});}
+  var btn=makeBtn();
+  var gs=document.getElementById('game-screen');
+  function sync(){var inGame=gs&&!gs.classList.contains('hidden');btn.style.display=inGame?'none':'inline-flex';paintAll();}
+  if(gs)new MutationObserver(sync).observe(gs,{attributes:true,attributeFilter:['class']});
+  sync();
+ }
+ else if(MODE==='zvezdy'){
+  var bs=document.getElementById('btnSnd');if(!bs)return;
+  bs.setAttribute('data-skai-snd','1');bs.classList.add('skai-snd-pill');bs.innerHTML='<span class="skai-snd-ico" aria-hidden="true"></span><span class="skai-snd-txt"></span>';
+  bs.setAttribute('aria-label','Звук вкл/выкл');
+  if(typeof setSnd==='function')setSnd(on);
+  S.onChange(function(v){if(typeof setSnd==='function')setSnd(v);});
+  bs.onclick=function(){if(typeof ac==='function')ac();S.toggle();};
+  if(window.sfx){Object.keys(sfx).forEach(function(k){var o=sfx[k];if(typeof o!=='function')return;sfx[k]=function(){S.log.push('zvezdy.'+k+(sndOn?'':' (muted)'));return o.apply(sfx,arguments);};});}
+  paintAll();
+ }
+ else if(MODE==='baige'){
+  var bm=document.getElementById('btn-mute');if(!bm)return;
+  bm.setAttribute('data-skai-snd','1');bm.classList.add('skai-snd-pill');bm.innerHTML='<span class="skai-snd-ico" aria-hidden="true"></span><span class="skai-snd-txt"></span>';
+  bm.setAttribute('aria-label','Звук вкл/выкл');
+  function applyB(v){Snd.on=v;try{localStorage.setItem('cbaige-mute',v?'0':'1');}catch(e){}}
+  applyB(on);
+  S.onChange(applyB);
+  bm.onclick=function(){S.toggle();};
+  ['ok','bad','beep','go','join','hoof','fanfare','win'].forEach(function(k){var o=Snd[k];Snd[k]=function(){S.log.push('baige.'+k+(Snd.on?'':' (muted)'));return o.apply(Snd,arguments);};});
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b||b.id==='skai-snd'||b.id==='btn-mute')return;S.play('click');},true);
+  paintAll();
+ }
+ else if(MODE==='shashki'){
+  var A=window.__skaiShashki;if(!A)return;
+  A.setMaster(on);
+  S.onChange(function(v){A.setMaster(v);});
+  var btn=makeBtn();
+  var sp=document.getElementById('splash');
+  var host=document.querySelector('');
+  function dock(){
+   var onSplash=sp&&document.body.contains(sp)&&!sp.classList.contains('hide');
+   if(onSplash||!host){btn.classList.remove('skai-dock');if(btn.parentNode!==document.body)document.body.appendChild(btn);}
+   else{btn.classList.add('skai-dock');if(btn.parentNode!==host)host.insertBefore(btn,host.firstChild);}
+  }
+  if(sp)new MutationObserver(dock).observe(sp,{attributes:true,attributeFilter:['class']});
+  if(sp&&sp.parentNode)new MutationObserver(dock).observe(document.body,{childList:true});
+  dock();paintAll();
+  // клик по кнопкам интерфейса
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b||b.id==='skai-snd'||b.id==='bgTune'||b.id==='gameFx')return;if(b.closest('#qOpts'))return;S.play('click');},true);
+  // ответ на задание
+  var qo=false?document.getElementById('qOpts'):null;
+  if(qo)new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var el=ms[i].target;if(el.classList&&el.classList.contains('bad')){S.play('wrong');return;} }
+    for(var j=0;j<ms.length;j++){var e2=ms[j].target;if(e2.classList&&e2.classList.contains('ok')){S.play('correct');return;}}}).observe(qo,{attributes:true,subtree:true,attributeFilter:['class']});
+  
+ }
+});
+})();
+</script>
 </body>
 </html>

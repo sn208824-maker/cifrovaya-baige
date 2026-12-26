@@ -105,6 +105,7 @@ var Snd = {
   beep: function(hi){ this.tone(hi ? 880 : 440, hi ? .26 : .12, 'triangle', .16, 0); },
   win:  function(){ [523,659,784,1046].forEach(function(f, i){ Snd.tone(f, .24, 'triangle', .14, i * .11); }); }
 };
+window.Snd = Snd;
 
 /* ---------- автор и QR контактов ---------- */
 (function initAuthor(){
